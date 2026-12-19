@@ -344,23 +344,23 @@ optionsToTest.forEach(function(style){
             /** @type {number[]} */
             var log = [];
             var obj = {
-                one: sleepAndReturn(100, 1).then(x => (log.push(x), x)),
-                two: sleepAndReturn(20 , 2).then(x => (log.push(x), x))
+                one: sleepAndReturn(100, 1).then(x => { log.push(x); return x; }),
+                two: sleepAndReturn(20 , 2).then(x => { log.push(x); return x; })
             }
             var result = await LikeAr(obj).awaitAll();
             expect(result).to.eql({ one: 1, two: 2 })
             expect(log).to.eql([2,1]);
         })
         it("fail first", async function(){
+            /** @type {number[]} */
+            var log = [];
             try{
-                /** @type {number[]} */
-                var log = [];
                 var obj = {
-                    one: sleepAndReturn(100, 1).then(x => (log.push(x), x)),
-                    two: sleepAndReturn(40 , new Error("the fail to capture")).then(x => (log.push(x), x)),
-                    three: sleepAndReturn(10 , 3).then(x => (log.push(x), x)),
+                    one: sleepAndReturn(100, 1).then(x => { log.push(x); return x; }),
+                    two: sleepAndReturn(40 , new Error("the fail to capture")).then(x => { log.push(x); return x; }),
+                    three: sleepAndReturn(10 , 3).then(x => { log.push(x); return x; }),
                 }
-                var result = await LikeAr(obj).awaitAll();
+                await LikeAr(obj).awaitAll();
                 throw new Error("Unexpected not having error")
             }catch(err){
                 if(err.message !== "the fail to capture") {
@@ -373,15 +373,15 @@ optionsToTest.forEach(function(style){
         })
         it("fail first in Promise.all", async function(){
             // this test is here to confirm that promises still running in Promise.all and awaitAll must behave the same.
+            /** @type {number[]} */
+            var log = [];
             try{
-                /** @type {number[]} */
-                var log = [];
                 var obj = [
-                    sleepAndReturn(100, 1).then(x => (log.push(x), x)),
-                    sleepAndReturn(40 , new Error("the fail to capture")).then(x => (log.push(x), x)),
-                    sleepAndReturn(10 , 3).then(x => (log.push(x), x)),
+                    sleepAndReturn(100, 1).then(x => { log.push(x); return x; }),
+                    sleepAndReturn(40 , new Error("the fail to capture")).then(x => { log.push(x); return x; }),
+                    sleepAndReturn(10 , 3).then(x => { log.push(x); return x; }),
                 ]
-                var result = await Promise.all(obj);
+                await Promise.all(obj);
                 throw new Error("Unexpected not having error")
             }catch(err){
                 if(err.message !== "the fail to capture") {

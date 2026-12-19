@@ -250,7 +250,7 @@ LikeArStrict.prototype.findKey = function findKey(f, fThis){
 
 likeAr.toPlainObject = function toPlainObject(pairsOrArrayOfKeys, keyNameOrArrayOfValues, valueName){
     var o={};
-    if(keyNameOrArrayOfValues && keyNameOrArrayOfValues instanceof Array){
+    if(keyNameOrArrayOfValues && Array.isArray(keyNameOrArrayOfValues)){
         if(keyNameOrArrayOfValues.length != pairsOrArrayOfKeys.length){ // eslint-disable-line eqeqeq
             throw new Error('ERROR like-ar.toPlainObject arrays of different length');
         }
@@ -280,7 +280,7 @@ likeAr.createIndex = function createIndex(array, keyname){
     var o={};
     /** @type {(i:T)=>string}  */
     var f
-    if (keyname instanceof Array) {
+    if (Array.isArray(keyname)) {
         f = (pair) => {
             var key = []
             for (var keyName of keyname) {
@@ -288,7 +288,7 @@ likeAr.createIndex = function createIndex(array, keyname){
             }
             return JSON.stringify(key);
         }
-    } else if (keyname instanceof Function) {
+    } else if (typeof keyname === 'function') {
         f = keyname
     } else {
         f = (pair) => {
@@ -305,7 +305,7 @@ likeAr.strict.createIndex = likeAr.createIndex;
 
 /** @param {any[]|Record<any,any>} o  */
 likeAr.iterator = function iterator(o){
-    if (o instanceof Array) return o;
+    if (Array.isArray(o)) return o;
     return Object.values(o);
 }
 likeAr.strict.iterator = likeAr.iterator;
@@ -313,7 +313,7 @@ likeAr.strict.iterator = likeAr.iterator;
 /** @param {null|undefined|any[]|Record<any,any>} o  */
 likeAr.empty = function empty(o){
     if (o == null) return true
-    if (o instanceof Array) return !o.length
+    if (Array.isArray(o)) return !o.length
     for(var k in o){
         if(itsAnOwnProperty(o,k)) return false;
     }
